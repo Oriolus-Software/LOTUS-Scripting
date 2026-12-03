@@ -8,7 +8,7 @@
 //! For addon scripts, depend on [`lotussim-script`](https://docs.rs/lotussim-script)
 //! instead of using this crate directly.
 
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{Serialize, de::DeserializeOwned};
 
 #[no_mangle]
 pub extern "C" fn allocate(size: u32) -> u32 {
@@ -201,6 +201,21 @@ pub mod vehicle {
         pub fn set_wheel_traction_force_newton(axle: u32, wheel: u32, value: f32);
         pub fn set_wheel_brake_force_newton(axle: u32, wheel: u32, value: f32);
         pub fn set_wheel_spring_factor(axle: u32, wheel: u32, value: f32);
+    }
+}
+
+pub mod itcs {
+    #[link(wasm_import_module = "itcs")]
+    extern "C" {
+        pub fn login(server: u64, line: u64, course: u64);
+        pub fn logout();
+    }
+}
+
+pub mod station_pis {
+    #[link(wasm_import_module = "station_pis")]
+    extern "C" {
+        pub fn departures(query: u64) -> u64;
     }
 }
 

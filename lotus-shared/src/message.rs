@@ -5,7 +5,7 @@
 //! See [Message] and [MessageType] for more information.
 use std::borrow::Cow;
 
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 /// Nachricht, die zwischen Scripts oder von der Engine gesendet werden kann.
 ///

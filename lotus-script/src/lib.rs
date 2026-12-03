@@ -100,19 +100,48 @@ pub mod pis {
     pub use lotus_shared::pis::*;
 }
 
+/// Abfahrten einer Haltestelle.
+///
+/// Departures of a station.
+pub mod station_pis {
+    pub use lotus_shared::station_pis::*;
+}
+
+/// Anmeldung eines Fahrzeugs an einem ITCS-Server.
+///
+/// Registration of a vehicle with an ITCS server.
+pub mod itcs {
+    /// Meldet dieses Fahrzeug mit Linie und Kurs am Server an.
+    ///
+    /// Registers this vehicle with the server using the line and the course.
+    pub fn login(server: &str, line: &str, course: &str) {
+        let server = lotus_script_sys::FfiObject::new(&server);
+        let line = lotus_script_sys::FfiObject::new(&line);
+        let course = lotus_script_sys::FfiObject::new(&course);
+        unsafe { lotus_script_sys::itcs::login(server.packed(), line.packed(), course.packed()) }
+    }
+
+    /// Meldet dieses Fahrzeug vom ITCS-Server ab.
+    ///
+    /// Unregisters this vehicle from the ITCS server.
+    pub fn logout() {
+        unsafe { lotus_script_sys::itcs::logout() }
+    }
+}
+
 /// Häufig genutzte Typen und Makros für Script-Implementierungen.
 ///
 /// Commonly used types and macros for script implementations.
 pub mod prelude {
     pub use crate::{
-        action,
-        graphics::{textures::Texture, Color},
+        Script, action,
+        graphics::{Color, textures::Texture},
         log,
-        message::{message_type, send_message, Message, MessageTarget, MessageType},
+        message::{Message, MessageTarget, MessageType, message_type, send_message},
         rand, script, time,
         traffic::TrafficLightPhase,
-        var::{get_var, set_var, VariableType},
-        vehicle, Script,
+        var::{VariableType, get_var, set_var},
+        vehicle,
     };
 }
 pub use lotus_shared::animation::*;
