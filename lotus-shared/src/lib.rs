@@ -23,4 +23,5 @@ pub mod pis;
 pub mod station_pis;
 pub mod time;
 pub mod traffic;
+pub mod trigger;
 pub mod vehicle;

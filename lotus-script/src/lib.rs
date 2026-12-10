@@ -134,14 +134,14 @@ pub mod itcs {
 /// Commonly used types and macros for script implementations.
 pub mod prelude {
     pub use crate::{
-        Script, action,
-        graphics::{Color, textures::Texture},
+        action,
+        graphics::{textures::Texture, Color},
         log,
-        message::{Message, MessageTarget, MessageType, message_type, send_message},
+        message::{message_type, send_message, Message, MessageTarget, MessageType},
         rand, script, time,
         traffic::TrafficLightPhase,
-        var::{VariableType, get_var, set_var},
-        vehicle,
+        var::{get_var, set_var, VariableType},
+        vehicle, Script,
     };
 }
 pub use lotus_shared::animation::*;

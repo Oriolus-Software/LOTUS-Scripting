@@ -5,7 +5,7 @@
 //! See [Message] and [MessageType] for more information.
 use std::borrow::Cow;
 
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{de::DeserializeOwned, Deserialize, Deserializer, Serialize};
 
 /// Nachricht, die zwischen Scripts oder von der Engine gesendet werden kann.
 ///
@@ -108,6 +108,56 @@ pub struct MessageSource {
     ///
     /// Cockpit index of the sending module slot, if applicable.
     pub module_slot_cockpit_index: Option<u8>,
+    /// Weitere Herkunft, etwa eine Fahrzeugantenne oder ein Streckentrigger.
+    ///
+    /// Further origin, such as a vehicle antenna or a track trigger.
+    ///
+    /// Fehlt das Feld, ist die Herkunft keine Antenne und kein Trigger.
+    /// Unbekannte Varianten werden zu [`OtherMessageSources::Unknown`], damit ein
+    /// älteres Script eine neuere Engine noch lesen kann.
+    #[serde(default)]
+    pub other: Option<OtherMessageSources>,
+}
+
+/// Herkunft neben Kupplung und Modul.
+///
+/// Origin besides a coupling and a module.
+///
+/// [`OtherMessageSources::Unknown`] fängt Varianten auf, die diese Script-Fassung
+/// noch nicht kennt.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+pub enum OtherMessageSources {
+    /// Antenne (Sensor) am Fahrzeug. Der Index ist der Sensor in der Fahrzeugdefinition.
+    ///
+    /// Antenna (sensor) on the vehicle. The index is the sensor in the vehicle definition.
+    TriggerSensor(usize),
+    /// Trigger, der an einem Szenerieobjekt hängt. Der Index zählt die Trigger dieses Objekts.
+    ///
+    /// Trigger attached to a scenery object. The index counts the triggers of that object.
+    Trigger(usize),
+    /// Variante aus einer neueren LOTUS-Fassung.
+    ///
+    /// Variant from a newer LOTUS build. Wird nicht wieder gesendet.
+    Unknown,
+}
+
+impl<'de> Deserialize<'de> for OtherMessageSources {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        #[allow(non_snake_case)]
+        enum Wire {
+            TriggerSensor { TriggerSensor: usize },
+            Trigger { Trigger: usize },
+            Unknown(serde::de::IgnoredAny),
+        }
+
+        Ok(match Wire::deserialize(deserializer)? {
+            Wire::TriggerSensor { TriggerSensor } => Self::TriggerSensor(TriggerSensor),
+            Wire::Trigger { Trigger } => Self::Trigger(Trigger),
+            Wire::Unknown(_) => Self::Unknown,
+        })
+    }
 }
 
 impl MessageSource {
@@ -373,6 +423,19 @@ pub enum MessageTarget {
     ///
     /// The parent script.
     Parent,
+    /// Antenne des sendenden Fahrzeugs. Erreicht keine Broadcasts.
+    ///
+    /// Antenna of the sending vehicle. Not part of a broadcast.
+    ///
+    /// Der Index ist der Sensor in der Fahrzeugdefinition. Module am selben Fahrzeug
+    /// verwenden denselben Index.
+    TriggerSensor(usize),
+    /// Trigger, der am sendenden Szenerieobjekt hängt. Erreicht keine Broadcasts.
+    ///
+    /// Trigger attached to the sending scenery object. Not part of a broadcast.
+    ///
+    /// Der Index zählt die Trigger dieses Objekts, beginnend bei 0.
+    Trigger(usize),
 }
 
 impl MessageTarget {
@@ -507,5 +570,23 @@ mod tests {
                 Ok(())
             })
             .expect("message handle failed");
+    }
+
+    #[test]
+    fn a_missing_other_source_stays_empty() {
+        let source: MessageSource = serde_json::from_str(
+            r#"{"coupling":null,"module_slot_index":null,"module_slot_cockpit_index":null}"#,
+        )
+        .expect("source");
+        assert_eq!(source.other, None);
+    }
+
+    #[test]
+    fn a_future_other_source_becomes_unknown() {
+        let source: MessageSource = serde_json::from_str(
+            r#"{"coupling":null,"module_slot_index":null,"module_slot_cockpit_index":null,"other":{"Later":1}}"#,
+        )
+        .expect("source");
+        assert_eq!(source.other, Some(OtherMessageSources::Unknown));
     }
 }

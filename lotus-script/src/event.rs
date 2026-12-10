@@ -43,8 +43,7 @@ pub struct ReceiveMessageEvent {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct TriggerEvent {
-    pub id: String,
-    pub sensor_index: i32,
+    pub same_direction: bool,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

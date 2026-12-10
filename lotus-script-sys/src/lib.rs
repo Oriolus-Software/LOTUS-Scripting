@@ -8,7 +8,7 @@
 //! For addon scripts, depend on [`lotussim-script`](https://docs.rs/lotussim-script)
 //! instead of using this crate directly.
 
-use serde::{Serialize, de::DeserializeOwned};
+use serde::{de::DeserializeOwned, Serialize};
 
 #[no_mangle]
 pub extern "C" fn allocate(size: u32) -> u32 {
