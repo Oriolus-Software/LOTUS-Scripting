@@ -223,6 +223,7 @@ pub mod station_pis {
 pub mod pis {
     #[link(wasm_import_module = "pis")]
     extern "C" {
+        pub fn select(content_id: u64);
         pub fn get_name() -> u64;
         pub fn get_station(code: u32) -> u64;
         pub fn get_special_char_with_line(line: u32, special_char_code: u32) -> u64;

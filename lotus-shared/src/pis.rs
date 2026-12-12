@@ -40,6 +40,28 @@ pub struct PisGroup {
 }
 
 impl PisGroup {
+    /// Wählt die Basis-FIS-Gruppe dieses Szenerie-Scripts.
+    ///
+    /// `None` verwendet die Standard-FIS-Gruppe der Karte. Ein Szenerie-Script
+    /// startet bereits mit dieser Gruppe; der Aufruf setzt eine vorherige Auswahl
+    /// zurück. `Some` lädt die Gruppe mit dieser Content-ID. Ist die ID unbekannt,
+    /// bleibt die bisherige Gruppe aktiv.
+    ///
+    /// Fahrzeug-Scripts behalten die beim Einsetzen gewählte Gruppe.
+    ///
+    /// Selects the base PIS group of this scenery script.
+    ///
+    /// `None` uses the map's standard PIS group. A scenery script already starts
+    /// on that group; the call clears an earlier selection. `Some` loads the group
+    /// with this content id. An unknown id keeps the group that is already active.
+    ///
+    /// Vehicle scripts keep the group chosen when the vehicle was spawned.
+    #[cfg(feature = "ffi")]
+    pub fn select(content_id: Option<ContentId>) {
+        let content_id = lotus_script_sys::FfiObject::new(&content_id);
+        unsafe { lotus_script_sys::pis::select(content_id.packed()) }
+    }
+
     /// Holt den Namen der aktiven PIS-Gruppe.
     ///
     /// Returns the name of the active PIS group.
