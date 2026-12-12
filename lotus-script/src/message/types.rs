@@ -5,7 +5,7 @@
 use lotus_shared::message::message_type;
 use serde::{Deserialize, Serialize};
 
-pub use lotus_shared::trigger::{TriggerEvent, TriggerKind, TriggerLineRoute, TriggerSwitch};
+pub use lotus_shared::trigger::{TriggerEvent, TriggerKind, TriggerRouteCode, TriggerSwitch};
 
 /// Tastendruck- oder Loslass-Ereignis im Cockpit.
 ///

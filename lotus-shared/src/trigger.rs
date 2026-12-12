@@ -104,16 +104,16 @@ pub enum TriggerSwitch {
 
 message_type!(TriggerSwitch, "builtin", "trigger_switch");
 
-/// Linie und Kurs, deren Fahrstraße der Trigger einlegen soll.
+/// Routencode, dessen Fahrstraße der Trigger einlegen soll.
 ///
-/// Line and course whose route the trigger should set.
+/// Route code whose route the trigger should set.
 ///
-/// Entspricht dem alten `LINEROUTE` mit `Linie/Kurs/Server`.
+/// `code` ist `Linie`, dann das Trennzeichen U+001F, dann `Kurs`.
+///
+/// `code` is the line, then the separator U+001F, then the course.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct TriggerLineRoute {
-    pub line: i32,
-    pub course: i32,
-    pub itcs_server: String,
+pub struct TriggerRouteCode {
+    pub code: String,
 }
 
-message_type!(TriggerLineRoute, "builtin", "trigger_line_route");
+message_type!(TriggerRouteCode, "builtin", "trigger_route_code");
