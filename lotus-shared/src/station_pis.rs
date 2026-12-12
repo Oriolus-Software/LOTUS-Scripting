@@ -192,6 +192,35 @@ pub struct StationPisTrip {
     pub last: bool,
 }
 
+/// Ein Halt auf der Via-Zeile einer Abfahrt.
+///
+/// Der Vektor folgt dem Fahrtverlauf, der nächste Halt zuerst. Die Haltestelle
+/// der Anfrage und das Ziel fehlen. Die Auswahl füllt zuerst die Halte höherer
+/// Priorität und innerhalb einer Priorität die näheren.
+///
+/// One stop on a departure's via line.
+///
+/// The vector follows the trip, the next stop first. The queried stop and the
+/// terminus are absent. Selection fills higher priorities first and, within one
+/// priority, the nearer stops.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StationPisVia {
+    /// FIS des Gleises, sonst FIS der Station, sonst interner Name.
+    /// Damit lässt sich die Station in der PIS-Gruppe suchen.
+    ///
+    /// Track FIS id, otherwise the station FIS id, otherwise the internal name.
+    /// This is the key for the station in the PIS group.
+    pub fis_id: String,
+    /// Öffentlicher Name, sonst interner Name, sonst Kürzel.
+    ///
+    /// Public name, otherwise the internal name, otherwise the acronym.
+    pub name: String,
+    /// Stationspriorität. 0 ist die höchste, 7 die niedrigste.
+    ///
+    /// Station priority. 0 is the highest, 7 the lowest.
+    pub priority: i32,
+}
+
 impl StationPisQuery {
     /// Holt die Abfahrten zu dieser Anfrage.
     ///
@@ -203,5 +232,28 @@ impl StationPisQuery {
             lotus_script_sys::station_pis::departures(query.packed())
         });
         trips.deserialize()
+    }
+
+    /// Holt die Via-Halte der Fahrt `trip_index` an der Haltestelle dieser Anfrage.
+    ///
+    /// `trip_index` ist [`StationPisTrip::index`]. `count` begrenzt die Zahl der Halte.
+    /// Haltestelle und Gleise stammen aus dieser Anfrage. Hält die Fahrt dort mehr
+    /// als einmal, gilt der erste Halt. Ein leerer Vektor heißt, dass die Fahrt dort
+    /// nicht hält oder `count` null ist.
+    ///
+    /// Returns the via stops of trip `trip_index` at the station of this query.
+    ///
+    /// `trip_index` is [`StationPisTrip::index`]. `count` limits how many stops are
+    /// returned. Station and tracks come from this query. When the trip calls there
+    /// more than once, the first call is used. An empty vector means the trip does
+    /// not call there, or `count` is zero.
+    #[cfg(feature = "ffi")]
+    pub fn vias(self, trip_index: i32, count: usize) -> Vec<StationPisVia> {
+        let query = lotus_script_sys::FfiObject::new(&self);
+        let count = u32::try_from(count).unwrap_or(u32::MAX);
+        let vias = lotus_script_sys::FfiObject::from_packed(unsafe {
+            lotus_script_sys::station_pis::vias(query.packed(), trip_index, count)
+        });
+        vias.deserialize()
     }
 }

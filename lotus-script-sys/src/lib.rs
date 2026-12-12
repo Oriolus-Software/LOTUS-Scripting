@@ -216,6 +216,7 @@ pub mod station_pis {
     #[link(wasm_import_module = "station_pis")]
     extern "C" {
         pub fn departures(query: u64) -> u64;
+        pub fn vias(query: u64, trip_index: i32, count: u32) -> u64;
     }
 }
 
