@@ -108,12 +108,55 @@ message_type!(TriggerSwitch, "builtin", "trigger_switch");
 ///
 /// Route code whose route the trigger should set.
 ///
-/// `code` ist `Linie`, dann das Trennzeichen U+001F, dann `Kurs`.
+/// `code` ist dieselbe gepackte Kennung wie in der PIS-Basisgruppe: die unteren 14 Bit
+/// sind der Routencode innerhalb der Linie, die Bits darüber die Liniennummer.
 ///
-/// `code` is the line, then the separator U+001F, then the course.
+/// `code` is the same packed identity as in a basic PIS group: the lower 14 bits are
+/// the in-line route code and the bits above them are the line number.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TriggerRouteCode {
-    pub code: String,
+    pub code: u32,
+}
+
+impl TriggerRouteCode {
+    /// Breite des Routencodes in der gepackten Kennung.
+    ///
+    /// Width of the in-line route code inside the packed identity.
+    pub const ROUTE_BITS: u32 = 14;
+
+    /// Packt Liniennummer und Routencode wie die PIS-Gruppe.
+    ///
+    /// Packs line number and in-line route code the same way as a PIS group.
+    pub fn from_line_code(line: u32, route_code: u32) -> Self {
+        let mask = (1 << Self::ROUTE_BITS) - 1;
+        Self {
+            code: (line << Self::ROUTE_BITS) | (route_code & mask),
+        }
+    }
+
+    /// Trennt die Kennung in Liniennummer und Routencode.
+    ///
+    /// Splits the identity into line number and in-line route code.
+    pub fn line_code(self) -> (u32, u32) {
+        let mask = (1 << Self::ROUTE_BITS) - 1;
+        (self.code >> Self::ROUTE_BITS, self.code & mask)
+    }
 }
 
 message_type!(TriggerRouteCode, "builtin", "trigger_route_code");
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn route_code_uses_the_pis_packing() {
+        let packed = TriggerRouteCode::from_line_code(12, 34);
+        assert_eq!(packed.code, (12 << 14) | 34);
+        assert_eq!(packed.line_code(), (12, 34));
+        assert_eq!(
+            TriggerRouteCode::from_line_code(3, (1 << 14) + 7).line_code(),
+            (3, 7)
+        );
+    }
+}

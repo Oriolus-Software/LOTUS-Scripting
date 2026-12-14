@@ -94,6 +94,26 @@ impl PisGroup {
         route_codes.deserialize()
     }
 
+    /// Holt den Anmeldecode der Route mit der gegebenen Linie und dem Code.
+    ///
+    /// Returns the registration code of the route for the given line and route code.
+    ///
+    /// Ist ein Routing-Code gesetzt, wird der zurückgegeben. Sonst die gepackte Kennung
+    /// aus Liniennummer und Routencode, die [`crate::trigger::TriggerRouteCode`] wieder
+    /// in dieselben beiden Zahlen zerlegt. `None`, wenn die Route in der aktiven
+    /// Basisgruppe fehlt.
+    ///
+    /// A set routing code is returned as-is. Otherwise the packed identity of line
+    /// number and in-line route code, which [`crate::trigger::TriggerRouteCode`] splits
+    /// back into those two numbers. `None` if the route is not in the active basic group.
+    #[cfg(feature = "ffi")]
+    pub fn get_routing_code(line_code: (u32, u32)) -> Option<u32> {
+        let code = lotus_script_sys::FfiObject::from_packed(unsafe {
+            lotus_script_sys::pis::get_routing_code(line_code.0, line_code.1)
+        });
+        code.deserialize()
+    }
+
     /// Holt die Route mit der gegebenen Linie und dem Code.
     ///
     /// Returns the route for the given line and route code.
@@ -345,6 +365,20 @@ impl PisRoute {
             following_line_code,
         }
     }
+    /// Routing-Code dieser Route.
+    ///
+    /// Routing code of this route.
+    ///
+    /// Der gesetzte Routing-Code, sonst die gepackte Kennung aus Liniennummer und Routencode.
+    ///
+    /// The routing code when set, otherwise the packed identity of line number and in-line route code.
+    pub fn routing_code(&self) -> u32 {
+        self.routing_code.unwrap_or_else(|| {
+            let (line, code) = self.line_code;
+            crate::trigger::TriggerRouteCode::from_line_code(line, code).code
+        })
+    }
+
     /// Gibt das aktive Routenziel ab dem aktuellen Haltestellenindex zurück.
     ///
     /// Returns the active route terminus from the current stop index onward.
@@ -517,5 +551,36 @@ impl PisSpGroup {
             lotus_script_sys::pis::get_sp_route_data(content_id.packed(), line, code)
         });
         route.deserialize()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::trigger::TriggerRouteCode;
+
+    fn route(routing_code: Option<u32>) -> PisRoute {
+        PisRoute::new(
+            (12, 34),
+            Vec::new(),
+            None,
+            routing_code,
+            None,
+            Vec::new(),
+            None,
+        )
+    }
+
+    #[test]
+    fn a_set_routing_code_is_the_registration_code() {
+        assert_eq!(route(Some(99)).routing_code(), 99);
+    }
+
+    #[test]
+    fn the_packed_identity_fills_in_for_a_missing_routing_code() {
+        assert_eq!(
+            route(None).routing_code(),
+            TriggerRouteCode::from_line_code(12, 34).code
+        );
     }
 }

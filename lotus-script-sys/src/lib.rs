@@ -228,6 +228,7 @@ pub mod pis {
         pub fn get_station(code: u32) -> u64;
         pub fn get_special_char_with_line(line: u32, special_char_code: u32) -> u64;
         pub fn get_route(line: u32, code: u32) -> u64;
+        pub fn get_routing_code(line: u32, code: u32) -> u64;
         pub fn get_route_codes_by_line(line: u32) -> u64;
         pub fn get_all_stations() -> u64;
         pub fn get_all_routes() -> u64;
