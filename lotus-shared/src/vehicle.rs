@@ -487,6 +487,18 @@ impl Pantograph {
         assert_ne!(voltage, f32::INFINITY);
         voltage
     }
+
+    /// Nimmt eine Rollenstange vom Fahrdraht. Die Winkel bleiben erhalten, das Script führt sie danach selbst.
+    /// Eine Leiste bleibt unverändert.
+    ///
+    /// Drops a trolley pole off the contact wire. The angles stay, and the script owns them afterwards.
+    /// A strip pantograph is left unchanged.
+    pub fn derail(self) -> Result<(), VehicleError> {
+        match unsafe { lotus_script_sys::vehicle::trolley_derail(self.index as u32) } {
+            0 => Ok(()),
+            e => Err(e.into()),
+        }
+    }
 }
 
 /// Beschreibt die Schienenqualität unter der angegebenen Achse.
