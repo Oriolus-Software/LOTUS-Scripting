@@ -196,6 +196,7 @@ pub mod vehicle {
         pub fn pantograph_height(pantograph: u32) -> f32;
         pub fn pantograph_voltage(pantograph: u32) -> f32;
         pub fn trolley_derail(pantograph: u32) -> u32;
+        pub fn trolley_state(pantograph: u32) -> u32;
         pub fn set_traction_force_newton(bogie: u32, axle: u32, value: f32);
         pub fn set_brake_force_newton(bogie: u32, axle: u32, value: f32);
         pub fn set_rail_brake_force_newton(bogie: u32, value: f32);

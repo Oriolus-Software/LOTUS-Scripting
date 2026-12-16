@@ -47,6 +47,11 @@ pub enum VehicleError {
     /// The road wheel was not found.
     #[error("road wheel not found")]
     RoadWheelNotFound = 16384,
+    /// Der Stromabnehmer ist keine simulierte Rollenstange.
+    ///
+    /// The pantograph is not a simulated trolley pole.
+    #[error("not a trolley")]
+    NotATrolley = 32768,
     /// Ein unbekannter Fehler ist aufgetreten.
     ///
     /// An unknown error occurred.
@@ -64,6 +69,7 @@ impl From<u32> for VehicleError {
             4096 => VehicleError::PantographNotFound,
             8192 => VehicleError::RoadAxleNotFound,
             16384 => VehicleError::RoadWheelNotFound,
+            32768 => VehicleError::NotATrolley,
             _ => VehicleError::Unknown,
         }
     }
@@ -445,6 +451,39 @@ impl RoadWheel {
     }
 }
 
+/// Lage einer Rollenstange gegenüber der Simulation.
+///
+/// How a trolley pole is driven.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize_repr, Deserialize_repr)]
+#[repr(u8)]
+pub enum TrolleyState {
+    /// Die Rolle läuft an der Oberleitung. Die Simulation schreibt die Winkel.
+    ///
+    /// The wheel is running on the contact wire. The simulation writes the angles.
+    Online = 0,
+    /// Die Rolle wird mit der Maus vom Draht weggezogen.
+    ///
+    /// The pole is being dragged off the wire with the mouse.
+    Drag = 1,
+    /// Die Simulation lässt die Stange los. Nur das Script bewegt die Winkel.
+    ///
+    /// The simulation leaves the pole alone. Only the script moves the angles.
+    Free = 2,
+}
+
+impl TryFrom<u32> for TrolleyState {
+    type Error = VehicleError;
+
+    fn try_from(value: u32) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(TrolleyState::Online),
+            1 => Ok(TrolleyState::Drag),
+            2 => Ok(TrolleyState::Free),
+            value => Err(value.into()),
+        }
+    }
+}
+
 /// Handle auf einen Stromabnehmer am aktuellen Fahrzeug.
 ///
 /// Handle to a pantograph on the current vehicle.
@@ -498,6 +537,15 @@ impl Pantograph {
             0 => Ok(()),
             e => Err(e.into()),
         }
+    }
+
+    /// Lage der Rollenstange: an der Leitung, im Mauszug oder frei für das Script.
+    ///
+    /// Trolley pose ownership: on the wire, dragged by the mouse, or free for the script.
+    pub fn trolley_state(self) -> Result<TrolleyState, VehicleError> {
+        TrolleyState::try_from(unsafe {
+            lotus_script_sys::vehicle::trolley_state(self.index as u32)
+        })
     }
 }
 
