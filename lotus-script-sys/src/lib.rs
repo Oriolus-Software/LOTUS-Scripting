@@ -206,6 +206,15 @@ pub mod vehicle {
     }
 }
 
+pub mod sound {
+    #[link(wasm_import_module = "sound")]
+    extern "C" {
+        pub fn order(clips: u64) -> u32;
+        pub fn play(slot: u64, index: u32, clips: u64);
+        pub fn play_order(slot: u64, index: u32, order: u32);
+    }
+}
+
 pub mod itcs {
     #[link(wasm_import_module = "itcs")]
     extern "C" {

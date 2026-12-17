@@ -84,6 +84,7 @@ pub mod public_vars;
 pub mod rand;
 #[doc(hidden)]
 pub mod settings;
+pub mod sound;
 pub mod time;
 /// Ampelphasen und zugehörige Script-Variablennamen.
 ///
