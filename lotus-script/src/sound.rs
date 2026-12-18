@@ -5,30 +5,30 @@
 use lotus_script_sys::FfiObject;
 use lotus_shared::content::ContentId;
 
-/// Gibt einen Sound-Auftrag auf und liefert sofort die Auftragsnummer.
+/// Bereitet einen Sound vor und liefert sofort die Prepare-Nummer.
 ///
 /// Die Clips werden im Hintergrund geladen und zu einem Sample geklebt. `0` bedeutet,
-/// dass die Liste leer war und kein Auftrag angelegt wurde.
+/// dass die Liste leer war und kein Prepare angelegt wurde.
 ///
 /// Die Nummer kann sofort per Nachricht an andere Module, Fahrzeuge oder Objekte gehen.
-/// Die rufen [`play_order`] auf und müssen nicht warten, bis das Sample fertig ist.
+/// Die rufen [`play_prepared`] auf und müssen nicht warten, bis das Sample fertig ist.
 ///
-/// Submits a sound order and returns the order number immediately.
+/// Prepares a sound and returns the prepare number immediately.
 ///
 /// The clips load in the background and are glued into one sample. `0` means the list
-/// was empty and no order was created.
+/// was empty and no prepare was created.
 ///
 /// The number can be sent to other modules, vehicles or objects right away. They call
-/// [`play_order`] and do not wait for the sample to finish.
+/// [`play_prepared`] and do not wait for the sample to finish.
 #[must_use]
-pub fn order(clips: &[ContentId]) -> u32 {
+pub fn prepare(clips: &[ContentId]) -> u32 {
     let clips = FfiObject::new(&clips);
-    unsafe { lotus_script_sys::sound::order(clips.packed()) }
+    unsafe { lotus_script_sys::sound::prepare(clips.packed()) }
 }
 
 /// Spielt die Clips auf einem Sound-Slot dieses Objekts ab.
 ///
-/// Entspricht [`order`] plus [`play_order`] für diesen einen Slot. Der Slot wird sofort
+/// Entspricht [`prepare`] plus [`play_prepared`] für diesen einen Slot. Der Slot wird sofort
 /// scharf geschaltet und startet, sobald das Sample fertig ist.
 ///
 /// Ein späteres `true` der Play-Variable spielt dieses Sample erneut. `false` stoppt
@@ -37,7 +37,7 @@ pub fn order(clips: &[ContentId]) -> u32 {
 ///
 /// Plays the clips on one sound slot of this object.
 ///
-/// This is [`order`] plus [`play_order`] for that single slot. The slot is armed
+/// This is [`prepare`] plus [`play_prepared`] for that single slot. The slot is armed
 /// immediately and starts once the sample is ready.
 ///
 /// A later `true` on the play variable replays that sample. `false` stops playback and
@@ -49,24 +49,24 @@ pub fn play(slot: &str, index: u32, clips: &[ContentId]) {
     unsafe { lotus_script_sys::sound::play(slot.packed(), index, clips.packed()) }
 }
 
-/// Schaltet einen Sound-Slot auf eine Auftragsnummer scharf.
+/// Schaltet einen Sound-Slot auf eine Prepare-Nummer scharf.
 ///
 /// `slot` ist der Name des Sound-Slots, `index` die Position im Soundset. Der Slot
-/// bleibt stumm, bis der Auftrag fertig ist, und startet dann. Ist das Sample schon
+/// bleibt stumm, bis das Prepare fertig ist, und startet dann. Ist das Sample schon
 /// fertig, startet er im selben Zug.
 ///
 /// Mehrere Slots, auch in anderen Objekten, können dieselbe Nummer verwenden. Sie
 /// teilen sich das eine Sample.
 ///
-/// Arms a sound slot with an order number.
+/// Arms a sound slot with a prepare number.
 ///
 /// `slot` is the sound-slot name, `index` the position in the sound set. The slot stays
-/// silent until the order is ready, then starts. If the sample is already ready, it
+/// silent until the prepare is ready, then starts. If the sample is already ready, it
 /// starts on this call's turn.
 ///
 /// Several slots, including slots on other objects, can use the same number. They share
 /// the one sample.
-pub fn play_order(slot: &str, index: u32, order: u32) {
+pub fn play_prepared(slot: &str, index: u32, prepare: u32) {
     let slot = FfiObject::new(&slot);
-    unsafe { lotus_script_sys::sound::play_order(slot.packed(), index, order) }
+    unsafe { lotus_script_sys::sound::play_prepared(slot.packed(), index, prepare) }
 }
